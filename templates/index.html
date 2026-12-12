@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block head %}
+<style>
+.narrow{max-width:760px;margin:0 auto;display:grid;gap:20px}
+.section{margin-bottom:22px}
+.section h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--brand);margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.section h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.field small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+input[type=number],select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:#fff;color:var(--ink);transition:.15s}
+input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+.seg{display:flex;background:#f1f5f9;border-radius:10px;padding:4px;gap:4px;position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;left:50%;bottom:0;pointer-events:none}
+.seg input:focus-visible+label{box-shadow:0 0 0 3px rgba(79,70,229,.35)}
+.seg label{flex:1;margin:0;text-align:center;padding:8px 6px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;color:var(--muted);transition:.15s}
+.seg input:checked+label{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.full{grid-column:1/-1}
+.btn{width:100%;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--brand),#6366f1);box-shadow:0 8px 20px rgba(79,70,229,.3);display:flex;justify-content:center;align-items:center;gap:10px;transition:.15s}
+.btn:hover{transform:translateY(-1px)}
+.btn .spin{display:none;width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite}
+.btn.loading .spin{display:block}
+@keyframes s{to{transform:rotate(360deg)}}
+.res{border-radius:var(--radius);padding:24px;text-align:center;animation:pop .35s ease;box-shadow:var(--shadow)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.res.ok{background:var(--okbg);border:1.5px solid #a7f3d0;--c:var(--ok)}
+.res.no{background:var(--nobg);border:1.5px solid #fecaca;--c:var(--no)}
+.gauge{width:140px;height:140px;border-radius:50%;margin:4px auto 14px;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),#e5e7eb 0)}
+.gauge div{width:108px;height:108px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:26px;font-weight:800;color:var(--c)}
+.res h3{margin:0;font-size:24px;color:var(--c)}
+.res p{margin:6px 0 0;color:var(--muted);font-size:14px}
+</style>
+{% endblock %}
+{% block title %}Loan Sanction Prediction{% endblock %}
+{% block lead %}Enter the applicant details to check loan approval.{% endblock %}
+{% block chips %}{% endblock %}
+
+{% block content %}
+{% set f = form %}
+<div class="narrow">
+{% if result %}
+  {% set ok = result['Decision']=='Loan Approved' %}
+  <div class="res {{ 'ok' if ok else 'no' }}" id="result" style="--p:{{ result['Confidence_%'] }}">
+    <div class="gauge"><div>{{ result['Confidence_%']|round(0)|int }}%</div></div>
+    <h3>{{ '✓ ' if ok else '✗ ' }}{{ result['Decision'] }}</h3>
+    <p>Confidence {{ result['Confidence_%'] }}% &middot; Approval probability {{ result['Approval_Probability_%'] }}%</p>
+  </div>
+{% endif %}
+
+<form method="post" class="card" id="loanForm">
+  <div class="section">
+    <h3>Personal</h3>
+    <div class="grid">
+      <div class="field"><label>Gender</label>
+        <div class="seg">
+          <input type="radio" name="Gender" required id="g1" value="Male" {{ 'checked' if f.get('Gender')=='Male' }}><label for="g1">Male</label>
+          <input type="radio" name="Gender" required id="g2" value="Female" {{ 'checked' if f.get('Gender')=='Female' }}><label for="g2">Female</label>
+        </div></div>
+      <div class="field"><label>Married</label>
+        <div class="seg">
+          <input type="radio" name="Married" required id="m1" value="Yes" {{ 'checked' if f.get('Married')=='Yes' }}><label for="m1">Yes</label>
+          <input type="radio" name="Married" required id="m2" value="No" {{ 'checked' if f.get('Married')=='No' }}><label for="m2">No</label>
+        </div></div>
+      <div class="field"><label>Dependents</label>
+        <select name="Dependents" required><option value="" disabled {{ 'selected' if not f.get('Dependents') }}>Select</option>{% for d in ['0','1','2','3+'] %}<option value="{{ d }}" {{ 'selected' if f.get('Dependents')==d }}>{{ d }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Education</label>
+        <select name="Education" required><option value="" disabled {{ 'selected' if not f.get('Education') }}>Select</option>{% for e in ['Graduate','Not Graduate'] %}<option value="{{ e }}" {{ 'selected' if f.get('Education')==e }}>{{ e }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Self employed</label>
+        <div class="seg">
+          <input type="radio" name="Self_Employed" required id="s1" value="No" {{ 'checked' if f.get('Self_Employed')=='No' }}><label for="s1">No</label>
+          <input type="radio" name="Self_Employed" required id="s2" value="Yes" {{ 'checked' if f.get('Self_Employed')=='Yes' }}><label for="s2">Yes</label>
+        </div></div>
+      <div class="field"><label>Property area</label>
+        <select name="Property_Area" required><option value="" disabled {{ 'selected' if not f.get('Property_Area') }}>Select</option>{% for a in ['Urban','Semiurban','Rural'] %}<option value="{{ a }}" {{ 'selected' if f.get('Property_Area')==a }}>{{ a }}</option>{% endfor %}</select></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Income</h3>
+    <div class="grid">
+      <div class="field"><label>Applicant income</label>
+        <input type="number" min="0" name="ApplicantIncome" required value="{{ f.get('ApplicantIncome','') }}" placeholder="e.g. 5000"><small>Per month</small></div>
+      <div class="field"><label>Coapplicant income</label>
+        <input type="number" min="0" name="CoapplicantIncome" required value="{{ f.get('CoapplicantIncome','') }}" placeholder="e.g. 0"><small>Enter 0 if none</small></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Loan &amp; credit</h3>
+    <div class="grid">
+      <div class="field"><label>Loan amount</label>
+        <input type="number" min="1" name="LoanAmount" required value="{{ f.get('LoanAmount','') }}" placeholder="e.g. 130"><small>In thousands (130 = 130,000)</small></div>
+      <div class="field"><label>Loan term</label>
+        <select name="Loan_Amount_Term" required><option value="" disabled {{ 'selected' if not f.get('Loan_Amount_Term') }}>Select</option>{% for t,l in [('360','360 months (30 yrs)'),('300','300 months (25 yrs)'),('240','240 months (20 yrs)'),('180','180 months (15 yrs)'),('120','120 months (10 yrs)'),('84','84 months (7 yrs)'),('60','60 months (5 yrs)')] %}<option value="{{ t }}" {{ 'selected' if f.get('Loan_Amount_Term')==t }}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="field full"><label>Credit history</label>
+        <div class="seg">
+          <input type="radio" name="Credit_History" required id="c1" value="1" {{ 'checked' if f.get('Credit_History')=='1' }}><label for="c1">Meets guidelines</label>
+          <input type="radio" name="Credit_History" required id="c0" value="0" {{ 'checked' if f.get('Credit_History')=='0' }}><label for="c0">Does not meet</label>
+        </div></div>
+    </div>
+  </div>
+
+  <button class="btn" type="submit" id="goBtn"><span class="spin"></span><span>Predict loan decision</span></button>
+</form>
+</div>
+<script>
+document.getElementById('loanForm').addEventListener('submit',function(){document.getElementById('goBtn').classList.add('loading')});
+var r=document.getElementById('result'); if(r){r.scrollIntoView({behavior:'smooth',block:'center'})}
+</script>
+{% endblock %}

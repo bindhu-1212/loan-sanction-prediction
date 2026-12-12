@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ app_name }} | {{ tagline }}</title>
+<style>
+:root{
+  --bg:#f4f7fb; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --brand:#4f46e5; --brand2:#06b6d4; --ok:#059669; --okbg:#ecfdf5; --no:#dc2626; --nobg:#fef2f2;
+  --radius:16px; --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.topbar{background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topbar .in{max-width:1180px;margin:auto;padding:14px 20px;display:flex;align-items:center;gap:24px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em;margin-right:auto;color:var(--ink);text-decoration:none}
+.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:#fff;font-style:normal;font-size:18px}
+.nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px}
+.nav a:hover{background:#eef2ff;color:var(--brand)}
+.nav a.active{background:#eef2ff;color:var(--brand)}
+.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 45%,#06b6d4 120%);color:#fff;padding:40px 20px 90px}
+.hero .in{max-width:1180px;margin:auto}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,4vw,38px);letter-spacing:-.03em}
+.hero p{margin:0;opacity:.9;max-width:640px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.wrap{max-width:1180px;margin:-60px auto 48px;padding:0 20px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px;border:1px solid var(--line)}
+h2{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 32px}
+@media(max-width:640px){.nav a{padding:8px 10px}.logo span{display:none}}
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="topbar"><div class="in">
+  <a class="logo" href="/"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6l8-3z"/><path d="M8.5 12.2l2.6 2.6 4.6-5"/></svg></i><span>{{ app_name }}</span></a>
+  <nav class="nav">
+    <a href="/" class="{{ 'active' if request.path=='/' }}">Single Prediction</a>
+    <a href="/batch" class="{{ 'active' if request.path=='/batch' }}">Batch Screening</a>
+  </nav>
+</div></header>
+<section class="hero"><div class="in">
+  <h1>{% block title %}Loan Sanction Prediction{% endblock %}</h1>
+  <p>{% block lead %}AI-powered loan approval decisions in seconds.{% endblock %}</p>
+  <div class="chips">{% block chips %}{% endblock %}</div>
+</div></section>
+<main class="wrap">{% block content %}{% endblock %}</main>
+<footer>{{ app_name }} &middot; {{ tagline }} &middot; AI-ML-015</footer>
+</body></html>
